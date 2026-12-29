@@ -1,0 +1,46 @@
+name: MedIntel CI
+
+on:
+  push:
+    branches: [main, medintel-hosted-demo]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python -m pip install --upgrade pip && pip install -r backend/requirements.txt pytest
+      - name: Compile backend
+        run: python -m py_compile backend/app_v2.py
+      - name: Check frontend JavaScript
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          source = Path('frontend/MedIntel_AI_Enterprise_Pro.html').read_text(encoding='utf-8')
+          scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, re.S | re.I)
+          Path('/tmp/medintel.js').write_text('\n'.join(scripts))
+          assert source.count('data-tab="medicineSection"') == 1
+          assert source.count('id="medicineSection"') == 1
+          assert source.count('async function checkMedicinePrecautions()') == 1
+          PY
+          node --check /tmp/medintel.js
+      - name: Run API tests
+        env:
+          DATABASE_URL: sqlite:////tmp/medintel_ci.db
+          JWT_SECRET: ci-only-secret-not-for-production
+          STORE_REPORTS: 'false'
+          STORE_CONVERSATIONS: 'false'
+        run: python -m pytest -q
