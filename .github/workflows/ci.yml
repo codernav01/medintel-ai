@@ -33,7 +33,7 @@ jobs:
           from pathlib import Path
           source = Path('frontend/MedIntel_AI_Enterprise_Pro.html').read_text(encoding='utf-8')
           scripts = re.findall(r'<script[^>]*>(.*?)</script>', source, re.S | re.I)
-          Path('/tmp/medintel.js').write_text('\\n'.join(scripts))
+          Path('/tmp/medintel.js').write_text('\n'.join(scripts))
           assert source.count('data-tab="medicineSection"') == 1
           assert source.count('id="medicineSection"') == 1
           assert source.count('async function checkMedicinePrecautions()') == 1
