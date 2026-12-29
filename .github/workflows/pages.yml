@@ -2,7 +2,7 @@ name: Deploy MedIntel AI static frontend to GitHub Pages
 
 on:
   push:
-    branches: [medintel-hosted-demo]
+    branches: [main, medintel-hosted-demo]
     paths:
       - 'index.html'
       - '.nojekyll'
