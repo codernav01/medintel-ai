@@ -1,0 +1,11 @@
+MedIntel AI — hosted demo project files
+
+frontend/MedIntel_AI_Enterprise_Pro.html  Existing dashboard UI
+backend/app_v2.py                        Canonical FastAPI backend
+backend/requirements.txt                 Python dependencies
+Dockerfile                               Container deployment
+render.yaml                              Render Blueprint configuration
+.env.example                             Environment variable template
+README.md                                Setup and deployment guide
+
+The old backend implementation, bytecode caches, backup copies and bundled SQLite database were removed from this clean package. The EHR model-training notebook is not connected to this web demo and no trained model weights are included.
