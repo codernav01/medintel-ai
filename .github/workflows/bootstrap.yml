@@ -1,0 +1,53 @@
+name: Bootstrap MedIntel source from uploaded ZIP
+
+on:
+  push:
+    branches: [medintel-hosted-demo]
+    paths: [.bootstrap-trigger]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract-and-prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          ref: medintel-hosted-demo
+      - name: Extract uploaded project archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          ARCHIVE="MedIntel_AI_Hosted_Demo_Updated(1).zip"
+          test -f "$ARCHIVE" || { echo "Uploaded ZIP not found: $ARCHIVE"; exit 1; }
+          mkdir -p .bootstrap-work
+          unzip -q "$ARCHIVE" -d .bootstrap-work
+          test -d .bootstrap-work/medintel_project_layout
+          cp -a .bootstrap-work/medintel_project_layout/. .
+          rm -rf .bootstrap-work "$ARCHIVE" .bootstrap-trigger
+      - name: Apply release cleanup
+        run: python3 scripts/prepare_release.py
+      - name: Validate syntax and unique UI blocks
+        run: |
+          python3 -m py_compile backend/app_v2.py scripts/prepare_release.py
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          html = Path("frontend/MedIntel_AI_Enterprise_Pro.html").read_text(encoding="utf-8")
+          scripts = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S | re.I)
+          Path("/tmp/medintel.js").write_text("\\n".join(scripts))
+          assert html.count('data-tab="medicineSection"') == 1
+          assert html.count('id="medicineSection"') == 1
+          assert html.count("async function checkMedicinePrecautions()") == 1
+          PY
+          node --check /tmp/medintel.js
+      - name: Commit extracted source
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Extract and prepare MedIntel hosted demo source" || echo "No changes to commit"
+          git push
