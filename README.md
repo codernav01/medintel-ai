@@ -105,3 +105,14 @@ medintel_project_layout/
 ## License / clinical data
 
 Check the license and permitted use of any external dataset, model weights, fonts, map tiles and clinical material before redistribution or deployment. Use synthetic or appropriately licensed de-identified test samples for demos.
+
+## Development checks
+
+The GitHub Actions workflow in `.github/workflows/ci.yml` compiles the backend, checks the embedded dashboard JavaScript, and runs API tests. Run the same checks locally with:
+
+```bash
+python -m py_compile backend/app_v2.py
+pytest -q
+```
+
+The test suite uses synthetic report text only. A passing automated test suite confirms basic application paths, not medical accuracy, security certification, or readiness for real patient information.
