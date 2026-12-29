@@ -45,4 +45,4 @@ jobs:
           JWT_SECRET: ci-only-secret-not-for-production
           STORE_REPORTS: 'false'
           STORE_CONVERSATIONS: 'false'
-        run: pytest -q
+        run: python -m pytest -q
